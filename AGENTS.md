@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Architecture
+
+- Keep courts, hours, prices, add-ons, and mock reservations in `src/data/mockData.ts`, with pure booking rules in `src/lib/booking.ts`; this lets a live data provider replace mocks without rewriting the interface.
