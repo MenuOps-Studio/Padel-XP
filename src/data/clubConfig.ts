@@ -21,21 +21,16 @@ export const OPERATING_HOURS = {
   eveningStartsAt: "17:00",
 } as const;
 
-export type PricingRules = Record<
-  CourtDuration,
-  { daytime: number; evening: number }
->;
+export type PricingRules = Record<CourtDuration, number>;
 
 export const PRICING_RULES: PricingRules = {
-  60: { daytime: 24, evening: 28 },
-  90: { daytime: 32, evening: 38 },
+  60: 10,
+  90: 12,
 };
 
 export function applyPricingRules(next: PricingRules): void {
-  PRICING_RULES[60].daytime = next[60].daytime;
-  PRICING_RULES[60].evening = next[60].evening;
-  PRICING_RULES[90].daytime = next[90].daytime;
-  PRICING_RULES[90].evening = next[90].evening;
+  PRICING_RULES[60] = next[60];
+  PRICING_RULES[90] = next[90];
 }
 
 export const RENTAL_ADDONS = {

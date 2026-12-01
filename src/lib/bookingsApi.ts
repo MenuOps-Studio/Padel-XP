@@ -27,16 +27,14 @@ interface BusySlotRow {
 }
 
 interface CourtPricingRow {
-  price_day_60: number | string;
-  price_day_90: number | string;
-  price_evening_60: number | string;
-  price_evening_90: number | string;
+  price_60: number | string;
+  price_90: number | string;
 }
 
 export async function fetchCourtPricing(): Promise<PricingRules | null> {
   const { data, error } = await supabase
     .from("courts")
-    .select("price_day_60, price_day_90, price_evening_60, price_evening_90")
+    .select("price_60, price_90")
     .eq("is_active", true)
     .order("id", { ascending: true })
     .limit(1)
@@ -50,14 +48,8 @@ export async function fetchCourtPricing(): Promise<PricingRules | null> {
   const row = data as CourtPricingRow;
 
   return {
-    60: {
-      daytime: Number(row.price_day_60),
-      evening: Number(row.price_evening_60),
-    },
-    90: {
-      daytime: Number(row.price_day_90),
-      evening: Number(row.price_evening_90),
-    },
+    60: Number(row.price_60),
+    90: Number(row.price_90),
   };
 }
 

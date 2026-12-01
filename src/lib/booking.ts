@@ -137,12 +137,11 @@ export function getStartTimes(duration: CourtDuration): string[] {
   return times;
 }
 
-export function getSlotPrice(startTime: string, duration: CourtDuration): number {
-  const period =
-    timeToMinutes(startTime) >= timeToMinutes(OPERATING_HOURS.eveningStartsAt)
-      ? "evening"
-      : "daytime";
-  return PRICING_RULES[duration][period];
+export function getSlotPrice(
+  _startTime: string,
+  duration: CourtDuration,
+): number {
+  return PRICING_RULES[duration];
 }
 
 export function getEndTime(startTime: string, duration: CourtDuration): string {

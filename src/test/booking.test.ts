@@ -20,11 +20,11 @@ const existingBooking: Booking = {
 };
 
 describe("Padel XP booking rules", () => {
-  it("charges 24€ daytime and 28€ evening for 60 minutes", () => {
-    expect(getSlotPrice("09:00", 60)).toBe(24);
-    expect(getSlotPrice("16:59", 60)).toBe(24);
-    expect(getSlotPrice("17:00", 60)).toBe(28);
-    expect(getSlotPrice("22:00", 60)).toBe(28);
+  it("charges flat 10€ for 60 minutes, day and evening", () => {
+    expect(getSlotPrice("09:00", 60)).toBe(10);
+    expect(getSlotPrice("16:59", 60)).toBe(10);
+    expect(getSlotPrice("17:00", 60)).toBe(10);
+    expect(getSlotPrice("22:00", 60)).toBe(10);
   });
 
   it("charges the confirmed flat 12€ price for 90 minutes, day and evening", () => {

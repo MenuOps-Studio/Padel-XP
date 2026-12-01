@@ -51,14 +51,10 @@ export function InfoDialog({ open, onOpenChange }: InfoDialogProps) {
                 <div className="mt-6 grid grid-cols-2 gap-3">
                   <div className="rounded-xl border border-border bg-background p-4">
                     <p className="text-xs font-semibold text-muted-foreground">60 λεπτά</p>
-                    <div className="mt-3 flex items-baseline justify-between text-sm">
-                      <span>Πρωί</span>
-                      <strong className="font-display text-lg">{PRICING_RULES[60].daytime}€</strong>
-                    </div>
-                    <div className="mt-2 flex items-baseline justify-between text-sm">
-                      <span>Βράδυ</span>
-                      <strong className="font-display text-lg">{PRICING_RULES[60].evening}€</strong>
-                    </div>
+                    <strong className="mt-3 block font-display text-3xl font-extrabold text-brand-navy">
+                      {PRICING_RULES[60]}€
+                    </strong>
+                    <p className="mt-1 text-xs text-muted-foreground">Όλη την ημέρα</p>
                   </div>
                   <div className="relative overflow-hidden rounded-xl border border-padel-yellow bg-padel-yellow/15 p-4">
                     <span className="absolute right-0 top-0 rounded-bl-lg bg-padel-yellow px-2 py-1 text-[10px] font-bold text-padel-yellow-foreground">
@@ -66,9 +62,9 @@ export function InfoDialog({ open, onOpenChange }: InfoDialogProps) {
                     </span>
                     <p className="text-xs font-semibold text-muted-foreground">90 λεπτά</p>
                     <strong className="mt-3 block font-display text-3xl font-extrabold text-brand-navy">
-                      {PRICING_RULES[90].daytime}€
+                      {PRICING_RULES[90]}€
                     </strong>
-                    <p className="mt-1 text-xs text-muted-foreground">Πρωί &amp; βράδυ</p>
+                    <p className="mt-1 text-xs text-muted-foreground">Όλη την ημέρα</p>
                   </div>
                 </div>
 
