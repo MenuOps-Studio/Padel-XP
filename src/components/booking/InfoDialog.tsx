@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Clock3, ExternalLink, MapPin, Phone, X, Zap } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { OPERATING_HOURS, PRICING_RULES, VENUE } from "@/data/mockData";
+import { OPERATING_HOURS, PRICING_RULES, VENUE } from "@/data/clubConfig";
 
 interface InfoDialogProps {
   open: boolean;

@@ -5,7 +5,7 @@ import { useState } from "react";
 
 import { BookingPanel } from "@/components/booking/BookingPanel";
 import { Button } from "@/components/ui/button";
-import { COURTS } from "@/data/mockData";
+import { COURTS } from "@/data/clubConfig";
 import {
   formatTimeRange,
   getSlotPrice,

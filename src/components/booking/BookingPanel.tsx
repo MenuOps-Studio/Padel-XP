@@ -11,7 +11,7 @@ import {
 
 import { CheckoutForm } from "@/components/booking/CheckoutForm";
 import { Button } from "@/components/ui/button";
-import { COURTS, VENUE } from "@/data/mockData";
+import { COURTS, VENUE } from "@/data/clubConfig";
 import {
   downloadCalendarFile,
   formatLongDate,

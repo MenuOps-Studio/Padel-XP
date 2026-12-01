@@ -2,7 +2,7 @@ import { motion } from "framer-motion";
 
 import { cn } from "@/lib/utils";
 import { hasAvailability, type Booking, type BookingDate } from "@/lib/booking";
-import type { CourtDuration } from "@/data/mockData";
+import type { CourtDuration } from "@/data/clubConfig";
 
 interface DateDurationPickerProps {
   dates: BookingDate[];

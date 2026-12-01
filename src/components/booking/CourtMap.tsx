@@ -1,10 +1,22 @@
-import { AnimatePresence, motion } from "framer-motion";
-import { Check } from "lucide-react";
-import { useState, type KeyboardEvent } from "react";
+import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
+import { ArrowLeft, Check, Moon, Sun } from "lucide-react";
+import { useState } from "react";
 
-import { Button } from "@/components/ui/button";
-import { COURTS, type Court, type CourtDuration, type CourtFilter, type CourtId } from "@/data/mockData";
-import { getCourtAvailabilityCount, type Booking, type SlotSelection } from "@/lib/booking";
+import { Court3DThree } from "@/components/booking/Court3DThree";
+import {
+  COURTS,
+  OPERATING_HOURS,
+  type CourtDuration,
+  type CourtFilter,
+  type CourtId,
+} from "@/data/clubConfig";
+import {
+  getCourtAvailabilityCount,
+  timeToMinutes,
+  type Booking,
+  type SlotSelection,
+} from "@/lib/booking";
+import { cn } from "@/lib/utils";
 
 interface CourtMapProps {
   courtFilter: CourtFilter;
@@ -12,99 +24,7 @@ interface CourtMapProps {
   dateKey: string;
   duration: CourtDuration;
   bookings: readonly Booking[];
-  onCourtChange: (court: CourtFilter) => void;
-}
-
-interface CourtDiagramProps {
-  court: Court;
-  x: number;
-  selected: boolean;
-  availabilityCount: number;
-  onSelect: () => void;
-  onHover: (hovered: boolean) => void;
-}
-
-function CourtDiagram({
-  court,
-  x,
-  selected,
-  availabilityCount,
-  onSelect,
-  onHover,
-}: CourtDiagramProps) {
-  const number = court.id === "court-1" ? "1" : "2";
-  const availabilityLabel = `${availabilityCount} ${
-    availabilityCount === 1 ? "διαθέσιμη ώρα" : "διαθέσιμες ώρες"
-  }`;
-
-  function handleKeyDown(event: KeyboardEvent<SVGGElement>) {
-    if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-      onSelect();
-    }
-  }
-
-  return (
-    <g transform={`translate(${x} 26)`}>
-      <motion.g
-        role="button"
-        tabIndex={0}
-        aria-label={`${court.name} — ${court.subtitle}. ${availabilityLabel}`}
-        aria-pressed={selected}
-        onClick={onSelect}
-        onKeyDown={handleKeyDown}
-        onMouseEnter={() => onHover(true)}
-        onMouseLeave={() => onHover(false)}
-        onFocus={() => onHover(true)}
-        onBlur={() => onHover(false)}
-        whileHover={{ y: -4 }}
-        whileTap={{ scale: 0.99 }}
-        className="cursor-pointer outline-none"
-      >
-        <title>{`${court.name}: ${availabilityLabel}`}</title>
-        {selected ? (
-          <rect
-            x="-7"
-            y="-7"
-            width="264"
-            height="294"
-            rx="13"
-            className="fill-none stroke-padel-yellow"
-            strokeWidth="5"
-          />
-        ) : null}
-        <rect width="250" height="280" rx="7" className="fill-charcoal stroke-charcoal" strokeWidth="3" />
-        <rect x="10" y="10" width="230" height="260" rx="2" className="fill-court" />
-        <rect
-          x="21"
-          y="21"
-          width="208"
-          height="238"
-          className="fill-none stroke-card"
-          strokeWidth="2.5"
-        />
-        <path d="M12 140H238" className="stroke-card" strokeWidth="3" />
-        <path d="M12 136H238M12 144H238" className="stroke-charcoal/35" strokeWidth="1" />
-        <path d="M21 79H229M21 201H229M125 79V201" className="stroke-card" strokeWidth="2" />
-        <path d="M6 20V260M244 20V260" className="stroke-card/35" strokeWidth="1" strokeDasharray="5 5" />
-        <text x="125" y="48" textAnchor="middle" className="fill-card font-display text-[13px] font-bold tracking-wide">
-          ΓΗΠΕΔΟ {number}
-        </text>
-        <text x="125" y="65" textAnchor="middle" className="fill-card/75 font-sans text-[10px] font-medium tracking-widest">
-          {court.subtitle.toUpperCase()}
-        </text>
-        {selected ? (
-          <g transform="translate(222 -8)">
-            <circle r="16" className="fill-padel-yellow shadow-selected" />
-            <path d="M-6 0L-2 4L7 -5" className="fill-none stroke-padel-yellow-foreground" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-          </g>
-        ) : null}
-      </motion.g>
-      <text x="125" y="306" textAnchor="middle" className="fill-charcoal font-display text-[13px] font-bold">
-        {court.name} — {court.subtitle}
-      </text>
-    </g>
-  );
+  onCourtChange: (nextCourt: CourtFilter) => void;
 }
 
 export function CourtMap({
@@ -115,82 +35,204 @@ export function CourtMap({
   bookings,
   onCourtChange,
 }: CourtMapProps) {
-  const [hoveredCourt, setHoveredCourt] = useState<CourtId | null>(null);
-  const selectedCourt = courtFilter === "all" ? selection?.courtId : courtFilter;
-  const hovered = COURTS.find((court) => court.id === hoveredCourt);
-  const hoveredCount = hovered
-    ? getCourtAvailabilityCount(hovered.id, dateKey, duration, bookings)
-    : 0;
+  const [manualLighting, setManualLighting] = useState<
+    "auto" | "day" | "night"
+  >("auto");
+
+  const activeCourt =
+    courtFilter === "all"
+      ? null
+      : (COURTS.find((c) => c.id === courtFilter) ?? null);
+
+  const slotIsEvening = selection
+    ? timeToMinutes(selection.startTime) >=
+      timeToMinutes(OPERATING_HOURS.eveningStartsAt)
+    : false;
+
+  const isEvening =
+    manualLighting === "auto" ? slotIsEvening : manualLighting === "night";
+
+  function handleCourtClick(courtId: CourtId) {
+    setManualLighting("auto");
+    onCourtChange(courtId);
+  }
 
   return (
-    <section className="card-surface overflow-hidden" aria-labelledby="court-selection-title">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-4 sm:px-5">
+    <section className="card-surface p-4 sm:p-5">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-3">
           <span className="flex size-7 items-center justify-center rounded-full bg-primary-soft font-display text-xs font-bold text-primary">
             1
           </span>
-          <h2 id="court-selection-title" className="font-display text-base font-bold tracking-tight text-brand-navy">
-            Επίλεξε Γήπεδο
+          <h2 className="font-display text-base font-bold tracking-tight text-brand-navy">
+            {activeCourt ? `${activeCourt.name} — ${activeCourt.subtitle}` : "Επίλεξε Γήπεδο"}
           </h2>
         </div>
-        <Button
-          variant={courtFilter === "all" ? "default" : "outline"}
-          size="sm"
-          onClick={() => onCourtChange("all")}
-          aria-pressed={courtFilter === "all"}
-        >
-          {courtFilter === "all" ? <Check className="size-3.5" /> : null}
-          Όλα τα Γήπεδα
-        </Button>
+
+        <div className="flex items-center gap-2">
+          {activeCourt ? (
+            <>
+              <button
+                type="button"
+                onClick={() => setManualLighting(isEvening ? "day" : "night")}
+                className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-semibold text-foreground hover:bg-secondary"
+              >
+                {isEvening ? (
+                  <>
+                    <Sun className="size-3.5 text-amber-500" />
+                    Ημέρα
+                  </>
+                ) : (
+                  <>
+                    <Moon className="size-3.5 text-primary" />
+                    Βράδυ (LED)
+                  </>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onCourtChange("all")}
+                className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-3.5 py-1.5 text-xs font-semibold text-brand-navy transition-colors hover:bg-secondary/80"
+              >
+                <ArrowLeft className="size-3.5" />
+                Όλα τα Γήπεδα
+              </button>
+            </>
+          ) : (
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-primary px-3.5 py-1.5 text-xs font-semibold text-primary-foreground shadow-sm">
+              <Check className="size-3.5" />
+              Όλα τα Γήπεδα
+            </span>
+          )}
+        </div>
       </div>
 
-      <div className="relative p-3 sm:p-5">
-        <AnimatePresence>
-          {hovered ? (
+      <LayoutGroup>
+        <AnimatePresence mode="wait" initial={false}>
+          {activeCourt ? (
             <motion.div
-              initial={{ opacity: 0, y: 5, scale: 0.96 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 4, scale: 0.97 }}
-              className="pointer-events-none absolute left-1/2 top-4 z-10 -translate-x-1/2 rounded-full bg-charcoal px-3 py-1.5 text-xs font-semibold text-card shadow-panel"
+              key={`3d-${activeCourt.id}`}
+              layoutId={`court-stage-${activeCourt.id}`}
+              initial={{ opacity: 0.6, scale: 0.94 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.94 }}
+              transition={{ duration: 0.3, ease: "easeOut" }}
             >
-              {hovered.name}: {hoveredCount} {hoveredCount === 1 ? "διαθέσιμη ώρα" : "διαθέσιμες ώρες"}
-            </motion.div>
-          ) : null}
-        </AnimatePresence>
+              <Court3DThree
+                courtName={activeCourt.name}
+                courtSubtitle={activeCourt.subtitle}
+                availableCount={getCourtAvailabilityCount(
+                  activeCourt.id,
+                  dateKey,
+                  duration,
+                  bookings,
+                )}
+                isEvening={isEvening}
+              />
 
-        <svg
-          viewBox="0 0 720 340"
-          className="h-auto w-full"
-          role="img"
-          aria-label="Κάτοψη των δύο γηπέδων Padel XP και της γραμματείας"
-        >
-          <rect x="4" y="4" width="712" height="332" rx="24" className="fill-turf stroke-turf-border/45" strokeWidth="2" />
-          <path d="M18 30V18H30M690 18H702V30M18 310V322H30M690 322H702V310" className="fill-none stroke-turf-border" strokeWidth="3" strokeLinecap="round" />
-          {COURTS.map((court, index) => (
-            <CourtDiagram
-              key={court.id}
-              court={court}
-              x={index === 0 ? 28 : 310}
-              selected={selectedCourt === court.id}
-              availabilityCount={getCourtAvailabilityCount(court.id, dateKey, duration, bookings)}
-              onSelect={() => onCourtChange(court.id)}
-              onHover={(isHovered) => setHoveredCourt(isHovered ? court.id : null)}
-            />
-          ))}
-          <g aria-hidden="true">
-            <rect x="606" y="104" width="82" height="132" rx="9" className="fill-card stroke-turf-border" strokeWidth="2" />
-            <rect x="624" y="157" width="45" height="79" rx="4" className="fill-secondary stroke-charcoal/50" />
-            <circle cx="659" cy="197" r="2.5" className="fill-charcoal" />
-            <path d="M616 137H678M616 146H678" className="stroke-border" strokeWidth="2" />
-            <text x="647" y="91" textAnchor="middle" className="fill-charcoal font-sans text-[11px] font-semibold">
-              Γραμματεία
-            </text>
-          </g>
-        </svg>
-        <p className="mt-1 text-center text-xs text-muted-foreground">
-          Πάτησε σε ένα γήπεδο για να δεις μόνο τις δικές του διαθέσιμες ώρες.
-        </p>
-      </div>
+              {/* Γρήγορη εναλλαγή στο άλλο γήπεδο χωρίς επιστροφή στην κάτοψη */}
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted-foreground">
+                <span>Εμφανίζονται οι διαθέσιμες ώρες για το {activeCourt.name}.</span>
+                <div className="flex items-center gap-1.5">
+                  {COURTS.map((c) => (
+                    <button
+                      key={c.id}
+                      type="button"
+                      onClick={() => handleCourtClick(c.id)}
+                      className={cn(
+                        "rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors",
+                        c.id === activeCourt.id
+                          ? "bg-primary text-primary-foreground"
+                          : "border border-border bg-card text-foreground hover:bg-secondary",
+                      )}
+                    >
+                      {c.name}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </motion.div>
+          ) : (
+            <motion.div
+              key="2d-overview"
+              initial={{ opacity: 0, scale: 0.98 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.96 }}
+              transition={{ duration: 0.22, ease: "easeOut" }}
+            >
+              <div className="rounded-2xl border-2 border-emerald-500/35 bg-emerald-50/60 p-3 sm:p-4">
+                <div className="grid grid-cols-1 items-stretch gap-3 sm:grid-cols-12">
+                  {COURTS.map((court) => {
+                    const isSelected = selection?.courtId === court.id;
+                    const freeCount = getCourtAvailabilityCount(
+                      court.id,
+                      dateKey,
+                      duration,
+                      bookings,
+                    );
+
+                    return (
+                      <motion.button
+                        key={court.id}
+                        layoutId={`court-stage-${court.id}`}
+                        type="button"
+                        whileHover={{ y: -2 }}
+                        whileTap={{ scale: 0.98 }}
+                        onClick={() => handleCourtClick(court.id)}
+                        className={cn(
+                          "group relative flex flex-col items-center rounded-xl p-1.5 text-left transition-shadow sm:col-span-5",
+                          isSelected
+                            ? "ring-4 ring-padel-yellow"
+                            : "hover:ring-2 hover:ring-primary/40",
+                        )}
+                      >
+                        {isSelected && (
+                          <span className="absolute -right-1.5 -top-1.5 z-10 flex size-6 items-center justify-center rounded-full bg-padel-yellow text-brand-navy shadow-md">
+                            <Check className="size-3.5" strokeWidth={3} />
+                          </span>
+                        )}
+
+                        <div className="relative flex h-36 w-full flex-col items-center justify-center overflow-hidden rounded-lg border-[5px] border-slate-900 bg-primary shadow-sm sm:h-40">
+                          <div className="pointer-events-none absolute inset-2 border border-white/80">
+                            <div className="absolute inset-x-0 top-1/2 h-[1.5px] -translate-y-1/2 bg-white/90" />
+                            <div className="absolute inset-y-0 left-1/2 w-[1px] -translate-x-1/2 bg-white/50" />
+                          </div>
+                          <span className="relative z-10 font-display text-xs font-extrabold tracking-wide text-white">
+                            {court.name.toUpperCase()}
+                          </span>
+                          <span className="relative z-10 text-[10px] font-semibold uppercase tracking-wider text-white/85">
+                            {court.subtitle}
+                          </span>
+                          <span className="relative z-10 mt-2 rounded-full bg-slate-950/45 px-2.5 py-0.5 text-[10px] font-semibold text-white backdrop-blur-xs">
+                            {freeCount} διαθέσιμες ώρες
+                          </span>
+                        </div>
+
+                        <span className="mt-2 text-xs font-bold text-brand-navy">
+                          {court.name} — {court.subtitle}
+                        </span>
+                      </motion.button>
+                    );
+                  })}
+
+                  {/* Γραμματεία */}
+                  <div className="hidden flex-col items-center justify-center rounded-xl border border-dashed border-emerald-600/35 bg-white/70 px-2 py-3 text-center sm:col-span-2 sm:flex">
+                    <span className="text-[10px] font-bold text-brand-navy">
+                      Γραμματεία
+                    </span>
+                    <div className="mt-2 h-14 w-9 rounded-md border border-slate-300 bg-slate-100/90 shadow-inner" />
+                  </div>
+                </div>
+              </div>
+
+              <p className="mt-2.5 text-center text-[11px] text-muted-foreground">
+                Πάτησε σε ένα γήπεδο για να ανοίξει σε 360° 3D προβολή και να δεις τις ώρες του.
+              </p>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </LayoutGroup>
     </section>
   );
 }

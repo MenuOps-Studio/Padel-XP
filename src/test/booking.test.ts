@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { CourtDuration } from "@/data/mockData";
+import type { CourtDuration } from "@/data/clubConfig";
 import {
   calculateTotal,
   getAvailableCourtIds,

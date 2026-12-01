@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, Zap } from "lucide-react";
 
-import { COURTS, type CourtDuration, type CourtFilter, type CourtId } from "@/data/mockData";
+import { COURTS, type CourtDuration, type CourtFilter, type CourtId } from "@/data/clubConfig";
 import {
   getAvailableCourtIds,
   getSlotPrice,

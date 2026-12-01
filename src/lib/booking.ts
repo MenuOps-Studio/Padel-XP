@@ -1,13 +1,11 @@
 import {
   COURTS,
-  MOCK_BOOKINGS,
   OPERATING_HOURS,
   PRICING_RULES,
   RENTAL_ADDONS,
   type CourtDuration,
   type CourtId,
-  type MockBooking,
-} from "@/data/mockData";
+} from "@/data/clubConfig";
 
 export interface BookingDate {
   key: string;
@@ -22,7 +20,7 @@ export interface Booking {
   courtId: CourtId;
   dateKey: string;
   startTime: string;
-  duration: CourtDuration;
+  duration: number;
 }
 
 export interface SlotSelection {
@@ -155,24 +153,19 @@ export function formatTimeRange(startTime: string, duration: CourtDuration): str
   return `${startTime} – ${getEndTime(startTime, duration)}`;
 }
 
-export function expandMockBookings(
-  dates: BookingDate[],
-  mocks: readonly MockBooking[] = MOCK_BOOKINGS,
-): Booking[] {
-  return mocks.flatMap((mock, index) => {
-    const dateKey = dates[mock.dayOffset]?.key;
-    return dateKey
-      ? [
-          {
-            id: `mock-${index + 1}`,
-            courtId: mock.courtId,
-            dateKey,
-            startTime: mock.startTime,
-            duration: mock.duration,
-          },
-        ]
-      : [];
-  });
+const MIN_BOOKING_LEAD_MINUTES = 30;
+
+export function isSlotInPast(
+  dateKey: string,
+  startTime: string,
+  now = new Date(),
+): boolean {
+  const todayKey = toDateKey(now);
+  if (dateKey < todayKey) return true;
+  if (dateKey > todayKey) return false;
+
+  const currentMinutes = now.getHours() * 60 + now.getMinutes();
+  return timeToMinutes(startTime) < currentMinutes + MIN_BOOKING_LEAD_MINUTES;
 }
 
 export function isCourtAvailable(
@@ -182,6 +175,10 @@ export function isCourtAvailable(
   duration: CourtDuration,
   bookings: readonly Booking[],
 ): boolean {
+  if (isSlotInPast(dateKey, startTime)) {
+    return false;
+  }
+  
   const requestedStart = timeToMinutes(startTime);
   const requestedEnd = requestedStart + duration;
 

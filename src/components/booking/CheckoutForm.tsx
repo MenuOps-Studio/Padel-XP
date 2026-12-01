@@ -6,7 +6,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 
 import { Button } from "@/components/ui/button";
-import { RENTAL_ADDONS } from "@/data/mockData";
+import { RENTAL_ADDONS } from "@/data/clubConfig";
 import {
   calculateTotal,
   generateBookingCode,
