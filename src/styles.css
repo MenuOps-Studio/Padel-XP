@@ -227,3 +227,9 @@
     border-color: var(--color-destructive);
   }
 }
+
+body > iframe {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
